@@ -1,0 +1,1414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>File Tools</title>
+ 
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+ 
+    :root {
+      --background: #0b1020;
+      --panel: #151d33;
+      --panel-2: #1e1e1e;
+      --text: #f4f7fb;
+      --muted: #9da9c2;
+      --border: #2c3958;
+      --primary: #7c5cff;
+      --primary-hover: #967dff;
+      --accent: #4a90e2;
+      --accent-hover: #3a7bd5;
+      --danger: #e74c3c;
+      --success: #45d483;
+    }
+ 
+    body {
+      min-height: 100vh;
+      padding: 24px;
+      color: var(--text);
+      font-family: Arial, sans-serif;
+      background:
+        radial-gradient(circle at top left, #20295a 0%, transparent 35%),
+        radial-gradient(circle at bottom right, #321d5d 0%, transparent 35%),
+        var(--background);
+    }
+ 
+    .app-container {
+      width: min(1150px, 100%);
+      margin: auto;
+    }
+ 
+    .main-header {
+      margin-bottom: 22px;
+      text-align: center;
+    }
+ 
+    .main-header h1 {
+      margin-bottom: 8px;
+      font-size: 32px;
+    }
+ 
+    .main-header p {
+      color: var(--muted);
+    }
+ 
+    .navigation {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+ 
+    .nav-button {
+      padding: 12px 18px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      background: var(--panel);
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: bold;
+      transition: 0.25s ease;
+    }
+ 
+    .nav-button:hover,
+    .nav-button.active {
+      border-color: var(--primary);
+      background: var(--primary);
+      transform: translateY(-1px);
+    }
+ 
+    .tool-page {
+      display: none;
+    }
+ 
+    .tool-page.active {
+      display: block;
+    }
+ 
+    /* Media Library */
+    .media-layout {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+ 
+    .preview-card,
+    .media-list,
+    .calculator-card,
+    .split-card {
+      padding: 20px;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 18px;
+      background: rgba(15, 23, 42, 0.92);
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.25);
+    }
+ 
+    .preview-video {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 12px;
+      background: #020617;
+      object-fit: contain;
+    }
+ 
+    .preview-audio {
+      display: none;
+      width: 100%;
+      margin-top: 20px;
+    }
+ 
+    .preview-info {
+      padding-top: 16px;
+    }
+ 
+    .preview-info h2 {
+      margin-bottom: 12px;
+      font-size: 22px;
+      word-break: break-word;
+    }
+ 
+    .details {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+ 
+    .badge {
+      padding: 8px 11px;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      color: #cbd5e1;
+      background: #1e293b;
+      font-size: 14px;
+    }
+ 
+    .badge strong {
+      color: #fff;
+    }
+ 
+    .media-list h2,
+    .split-card h2 {
+      margin-bottom: 14px;
+      font-size: 20px;
+    }
+ 
+    .upload-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+ 
+    .upload-button,
+    .clear-button,
+    .action-button {
+      display: inline-block;
+      padding: 10px 15px;
+      border: 0;
+      border-radius: 9px;
+      color: #fff;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: bold;
+      transition: 0.25s ease;
+    }
+ 
+    .upload-button,
+    .action-button {
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+    }
+ 
+    .upload-button:hover,
+    .action-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 18px rgba(14, 165, 233, 0.3);
+    }
+ 
+    .clear-button {
+      margin-left: 8px;
+      background: #dc2626;
+    }
+ 
+    .clear-button:hover {
+      background: #b91c1c;
+      transform: translateY(-2px);
+    }
+ 
+    .media-item {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 10px;
+      padding: 11px;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: 0.25s ease;
+    }
+ 
+    .media-item:hover,
+    .media-item.active {
+      border-color: #38bdf8;
+      background: #1e293b;
+      transform: translateY(-1px);
+    }
+ 
+    .thumbnail {
+      width: 125px;
+      height: 75px;
+      flex-shrink: 0;
+      overflow: hidden;
+      border-radius: 8px;
+      background: #020617;
+    }
+ 
+    .thumbnail video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+    }
+ 
+    .audio-thumbnail {
+      display: flex;
+      width: 100%;
+      height: 100%;
+      align-items: center;
+      justify-content: center;
+      color: #38bdf8;
+      font-size: 30px;
+    }
+ 
+    .media-content {
+      min-width: 0;
+      flex: 1;
+    }
+ 
+    .media-content h3 {
+      overflow: hidden;
+      margin-bottom: 8px;
+      color: #f8fafc;
+      font-size: 15px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+ 
+    .media-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      color: #94a3b8;
+      font-size: 12px;
+    }
+ 
+    .meta-item {
+      padding: 4px 7px;
+      border-radius: 5px;
+      background: #0f172a;
+    }
+ 
+    .empty-message {
+      padding: 20px 0;
+      color: #94a3b8;
+      text-align: center;
+      font-size: 14px;
+    }
+ 
+    /* File Size Calculator */
+    .calculator-card {
+      max-width: 620px;
+      margin: auto;
+      background: rgba(21, 29, 51, 0.94);
+    }
+ 
+    .calculator-icon {
+      width: 64px;
+      height: 64px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 20px;
+      border-radius: 18px;
+      font-size: 30px;
+      background: linear-gradient(135deg, var(--primary), #3e8cff);
+      box-shadow: 0 10px 25px rgba(124, 92, 255, 0.35);
+    }
+ 
+    .calculator-card h2 {
+      margin-bottom: 10px;
+      font-size: 30px;
+    }
+ 
+    .description {
+      margin-bottom: 28px;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+ 
+    .upload-area {
+      display: block;
+      padding: 34px 20px;
+      border: 2px dashed var(--border);
+      border-radius: 18px;
+      text-align: center;
+      cursor: pointer;
+      transition: 0.25s ease;
+    }
+ 
+    .upload-area:hover,
+    .upload-area.dragover {
+      border-color: var(--primary);
+      background: rgba(124, 92, 255, 0.1);
+    }
+ 
+    .upload-symbol {
+      margin-bottom: 12px;
+      font-size: 42px;
+    }
+ 
+    .upload-title {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 18px;
+      font-weight: bold;
+    }
+ 
+    .upload-subtitle {
+      color: var(--muted);
+      font-size: 14px;
+    }
+ 
+    input[type="file"] {
+      display: none;
+    }
+ 
+    .stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 22px;
+    }
+ 
+    .stat {
+      padding: 18px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: #1c2742;
+    }
+ 
+    .stat-label {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+ 
+    .stat-value {
+      font-size: 24px;
+      font-weight: bold;
+    }
+ 
+    #totalSize {
+      color: var(--success);
+    }
+ 
+    .file-list {
+      max-height: 180px;
+      overflow-y: auto;
+      margin-top: 22px;
+      list-style: none;
+    }
+ 
+    .file-list li {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 14px;
+    }
+ 
+    .file-list li span:first-child {
+      overflow: hidden;
+      color: var(--text);
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+ 
+    .calculator-clear {
+      width: 100%;
+      margin-top: 22px;
+      padding: 14px;
+      border: 0;
+      border-radius: 12px;
+      color: white;
+      background: var(--primary);
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.25s ease;
+    }
+ 
+    .calculator-clear:hover {
+      background: var(--primary-hover);
+      transform: translateY(-1px);
+    }
+/* File Splitter and Merger */
+    .split-card {
+      margin: 18px 0;
+      background: #1e1e1e;
+      border-color: #3a3a3a;
+    }
+ 
+    .split-card h2 {
+      color: #f1f1f1;
+    }
+ 
+    .drop {
+      margin-bottom: 14px;
+      padding: 24px;
+      border: 2px dashed #666;
+      border-radius: 12px;
+      color: #b8b8b8;
+      background: #252525;
+      text-align: center;
+      transition: 0.2s ease;
+    }
+ 
+    .drop:hover,
+    .drop.dragover {
+      border-color: var(--accent);
+      background: #2a2a2a;
+    }
+ 
+    .split-card input[type="file"],
+    .split-card select {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      margin-top: 10px;
+      padding: 10px;
+      border: 1px solid #3a3a3a;
+      border-radius: 10px;
+      color: #f1f1f1;
+      background: #141414;
+    }
+ 
+    .split-card input[type="file"] {
+      display: block;
+    }
+ 
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 12px;
+    }
+ 
+    .row > * {
+      flex: 1;
+      min-width: 160px;
+    }
+ 
+    .split-card button {
+      margin-top: 10px;
+      padding: 10px 16px;
+      border: 0;
+      border-radius: 10px;
+      color: #fff;
+      background: var(--accent);
+      cursor: pointer;
+      font-weight: bold;
+      transition: 0.2s ease;
+    }
+ 
+    .split-card button:hover {
+      background: var(--accent-hover);
+    }
+ 
+    .split-card button:disabled {
+      background: #555;
+      cursor: not-allowed;
+    }
+ 
+    .remove-btn {
+      margin-top: 0 !important;
+      background: var(--danger) !important;
+    }
+ 
+    .remove-btn:hover {
+      background: #c0392b !important;
+    }
+ 
+    .clear-btn {
+      background: #555 !important;
+    }
+ 
+    .clear-btn:hover {
+      background: #666 !important;
+    }
+ 
+    progress {
+      width: 100%;
+      height: 18px;
+      margin-top: 14px;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+ 
+    .info {
+      margin-top: 10px;
+      color: #b8b8b8;
+      font-size: 14px;
+    }
+ 
+    .hint,
+    .small {
+      color: #b8b8b8;
+      font-size: 13px;
+    }
+ 
+    .hint {
+      margin-top: 8px;
+    }
+ 
+    .result-list {
+      margin-top: 14px;
+    }
+ 
+    .result-item {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 10px;
+      padding: 12px;
+      border: 1px solid #3a3a3a;
+      border-radius: 10px;
+      color: #f1f1f1;
+      background: #202020;
+    }
+ 
+    .result-item span {
+      overflow-wrap: anywhere;
+    }
+ 
+    a {
+      color: #8ecbff;
+      font-weight: bold;
+      text-decoration: none;
+    }
+ 
+    a:hover {
+      text-decoration: underline;
+    }
+ 
+    @media (max-width: 800px) {
+      body {
+        padding: 16px;
+      }
+ 
+      .media-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+ 
+    @media (max-width: 520px) {
+      .calculator-card,
+      .preview-card,
+      .media-list,
+      .split-card {
+        padding: 18px;
+      }
+ 
+      .main-header h1 {
+        font-size: 26px;
+      }
+ 
+      .calculator-card h2 {
+        font-size: 27px;
+      }
+ 
+      .stats {
+        grid-template-columns: 1fr;
+      }
+ 
+      .thumbnail {
+        width: 100px;
+        height: 62px;
+      }
+ 
+      .media-item {
+        align-items: center;
+      }
+ 
+      .clear-button {
+        margin-top: 8px;
+        margin-left: 0;
+      }
+ 
+      .nav-button {
+        flex: 1 1 100%;
+      }
+    }
+  </style>
+</head>
+ 
+<body>
+  <main class="app-container">
+    <header class="main-header">
+      <h1>File Tools</h1>
+      <p>Manage media, calculate file sizes, and split or merge files.</p>
+    </header>
+ 
+    <nav class="navigation" aria-label="File tools navigation">
+      <button class="nav-button active" type="button" data-page="mediaPage">
+        Media Library
+      </button>
+ 
+      <button class="nav-button" type="button" data-page="sizePage">
+        File Size Calculator
+      </button>
+ 
+      <button class="nav-button" type="button" data-page="splitPage">
+        Split and Merge
+      </button>
+    </nav>
+ 
+    <section id="mediaPage" class="tool-page active">
+      <div class="media-layout">
+        <div class="preview-card">
+          <video id="previewVideo" class="preview-video" controls>
+            Your browser does not support video playback.
+          </video>
+ 
+          <audio id="previewAudio" class="preview-audio" controls>
+            Your browser does not support audio playback.
+          </audio>
+ 
+          <div class="preview-info">
+            <h2 id="previewTitle">No media selected</h2>
+ 
+            <div class="details">
+              <span class="badge">
+                Resolution:
+                <strong id="previewResolution">--</strong>
+              </span>
+ 
+              <span class="badge">
+                Duration:
+                <strong id="previewDuration">00:00:00</strong>
+              </span>
+ 
+              <span class="badge">
+                Format:
+                <strong id="previewFormat">--</strong>
+              </span>
+            </div>
+          </div>
+        </div>
+ 
+        <div class="media-list">
+          <h2>Media Files</h2>
+ 
+          <div class="upload-box">
+            <label for="mediaUpload" class="upload-button">
+              + Load Video or Audio
+            </label>
+ 
+            <button id="clearMediaFiles" class="clear-button" type="button">
+              Clear Files
+            </button>
+ 
+            <input
+              id="mediaUpload"
+              type="file"
+              accept="video/*,audio/*"
+              hidden
+            />
+          </div>
+ 
+          <div id="mediaItems">
+            <p class="empty-message">
+              No files loaded. Click “Load Video or Audio” to add one.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+ 
+    <section id="sizePage" class="tool-page">
+      <section class="calculator-card">
+        <div class="calculator-icon">📦</div>
+ 
+        <h2>File Size Calculator</h2>
+ 
+        <p class="description">
+          Upload multiple files and instantly see their combined size.
+        </p>
+ 
+        <label class="upload-area" id="uploadArea" for="fileInput">
+          <div class="upload-symbol">☁️</div>
+          <span class="upload-title">Click to upload files</span>
+          <span class="upload-subtitle">
+            You can also drag and drop your files here
+          </span>
+        </label>
+ 
+        <input type="file" id="fileInput" multiple />
+ 
+        <div class="stats">
+          <div class="stat">
+            <span class="stat-label">Files selected</span>
+            <span class="stat-value" id="fileCount">0</span>
+          </div>
+ 
+          <div class="stat">
+            <span class="stat-label">Total size</span>
+            <span class="stat-value" id="totalSize">0 MB</span>
+          </div>
+        </div>
+ 
+        <ul class="file-list" id="fileList"></ul>
+ 
+        <button class="calculator-clear" id="clearSizeFiles" type="button">
+          Clear Files
+        </button>
+      </section>
+    </section>
+ 
+    <section id="splitPage" class="tool-page">
+      <section class="split-card">
+        <h2>Split File</h2>
+ 
+        <div id="drop" class="drop">
+          Drop a file here or choose one below
+          <input id="splitFileInput" type="file" />
+        </div>
+ 
+        <div id="info" class="info">
+          No file selected.
+        </div>
+ 
+        <div class="row">
+          <div>
+            <label class="small" for="parts">Split into:</label>
+ 
+            <select id="parts">
+              <option value="2">2 equal parts</option>
+              <option value="3">3 equal parts</option>
+              <option value="4">4 equal parts</option>
+            </select>
+          </div>
+ 
+          <div style="display: flex; align-items: end;">
+            <button id="splitBtn" type="button">
+              Split File
+            </button>
+          </div>
+        </div>
+ 
+        <progress id="prog" value="0" max="100"></progress>
+ 
+        <div id="list" class="result-list"></div>
+      </section>
+ 
+      <section class="split-card">
+        <h2>Merge Parts</h2>
+ 
+        <input id="mergeFileInput" type="file" multiple />
+ 
+        <div class="hint">
+          Select files
+        </div>
+ 
+        <div id="selectedFiles" class="result-list"></div>
+ 
+        <div class="row">
+          <button id="clearMergeFiles" class="clear-btn" type="button">
+            Clear Files
+          </button>
+ 
+          <button id="mergeBtn" type="button">
+            Merge Files
+          </button>
+        </div>
+ 
+        <div id="mlist" class="result-list"></div>
+      </section>
+    </section>
+  </main>
+<script>
+    /* Navigation */
+    const navButtons = document.querySelectorAll(".nav-button");
+    const toolPages = document.querySelectorAll(".tool-page");
+ 
+    navButtons.forEach(button => {
+      button.addEventListener("click", () => {
+        const targetPage = button.dataset.page;
+ 
+        navButtons.forEach(navButton => {
+          navButton.classList.remove("active");
+        });
+ 
+        toolPages.forEach(page => {
+          page.classList.remove("active");
+        });
+ 
+        button.classList.add("active");
+        document.getElementById(targetPage).classList.add("active");
+      });
+    });
+ 
+    /* Media Library */
+    const mediaUpload = document.getElementById("mediaUpload");
+    const clearMediaFilesButton =
+      document.getElementById("clearMediaFiles");
+    const mediaItemsContainer =
+      document.getElementById("mediaItems");
+ 
+    const previewVideo = document.getElementById("previewVideo");
+    const previewAudio = document.getElementById("previewAudio");
+ 
+    const previewTitle = document.getElementById("previewTitle");
+    const previewResolution =
+      document.getElementById("previewResolution");
+    const previewDuration =
+      document.getElementById("previewDuration");
+    const previewFormat =
+      document.getElementById("previewFormat");
+ 
+    function formatTime(seconds) {
+      if (!Number.isFinite(seconds)) {
+        return "00:00:00";
+      }
+ 
+      const totalSeconds = Math.floor(seconds);
+      const hours = Math.floor(totalSeconds / 3600);
+      const minutes = Math.floor((totalSeconds % 3600) / 60);
+      const remainingSeconds = totalSeconds % 60;
+ 
+      return [hours, minutes, remainingSeconds]
+        .map(value => String(value).padStart(2, "0"))
+        .join(":");
+    }
+ 
+    function clearActiveMediaItems() {
+      document.querySelectorAll(".media-item").forEach(item => {
+        item.classList.remove("active");
+      });
+    }
+ 
+    function resetMediaPreview() {
+      previewVideo.pause();
+      previewAudio.pause();
+ 
+      previewVideo.removeAttribute("src");
+      previewAudio.removeAttribute("src");
+ 
+      previewVideo.load();
+      previewAudio.load();
+ 
+      previewVideo.style.display = "block";
+      previewAudio.style.display = "none";
+ 
+      previewTitle.textContent = "No media selected";
+      previewResolution.textContent = "--";
+      previewDuration.textContent = "00:00:00";
+      previewFormat.textContent = "--";
+    }
+ 
+    function selectMedia(item) {
+      const mediaUrl = item.dataset.src;
+      const title = item.dataset.title;
+      const format = item.dataset.format;
+      const mediaType = item.dataset.type;
+ 
+      clearActiveMediaItems();
+      item.classList.add("active");
+ 
+      previewTitle.textContent = title;
+      previewFormat.textContent = format;
+ 
+      if (mediaType === "audio") {
+        previewVideo.pause();
+        previewVideo.removeAttribute("src");
+        previewVideo.load();
+ 
+        previewAudio.src = mediaUrl;
+        previewAudio.style.display = "block";
+        previewVideo.style.display = "none";
+        previewResolution.textContent = "Audio";
+        previewAudio.load();
+      } else {
+        previewAudio.pause();
+        previewAudio.removeAttribute("src");
+        previewAudio.load();
+ 
+        previewVideo.src = mediaUrl;
+        previewVideo.style.display = "block";
+        previewAudio.style.display = "none";
+        previewResolution.textContent = "--";
+        previewVideo.load();
+      }
+    }
+ 
+    function createMediaItem(file) {
+      const mediaUrl = URL.createObjectURL(file);
+      const mediaName = file.name.replace(/\.[^/.]+$/, "");
+      const mediaFormat =
+        file.type.split("/")[1]?.toUpperCase() || "MEDIA";
+      const mediaType = file.type.startsWith("audio/")
+        ? "audio"
+        : "video";
+ 
+      const item = document.createElement("div");
+      item.className = "media-item";
+ 
+      item.dataset.title = mediaName;
+      item.dataset.src = mediaUrl;
+      item.dataset.format = mediaFormat;
+      item.dataset.type = mediaType;
+ 
+      const thumbnail = document.createElement("div");
+      thumbnail.className = "thumbnail";
+ 
+      const content = document.createElement("div");
+      content.className = "media-content";
+ 
+      const title = document.createElement("h3");
+      title.textContent = mediaName;
+      title.title = mediaName;
+ 
+      const meta = document.createElement("div");
+      meta.className = "media-meta";
+ 
+      const resolution = document.createElement("span");
+      resolution.className = "meta-item resolution";
+      resolution.textContent =
+        mediaType === "audio" ? "Audio" : "Loading...";
+ 
+      const duration = document.createElement("span");
+      duration.className = "meta-item duration";
+      duration.textContent = "Loading...";
+ 
+      meta.appendChild(resolution);
+      meta.appendChild(duration);
+      content.appendChild(title);
+      content.appendChild(meta);
+ 
+      if (mediaType === "audio") {
+        const audioIcon = document.createElement("div");
+        audioIcon.className = "audio-thumbnail";
+        audioIcon.textContent = "🎵";
+        thumbnail.appendChild(audioIcon);
+ 
+        const audioMetadata = document.createElement("audio");
+        audioMetadata.src = mediaUrl;
+        audioMetadata.preload = "metadata";
+ 
+        audioMetadata.addEventListener("loadedmetadata", () => {
+          duration.textContent = formatTime(audioMetadata.duration);
+        });
+      } else {
+        const thumbnailVideo = document.createElement("video");
+        thumbnailVideo.src = mediaUrl;
+        thumbnailVideo.muted = true;
+        thumbnailVideo.preload = "metadata";
+ 
+        thumbnailVideo.addEventListener("loadedmetadata", () => {
+          resolution.textContent =
+            `${thumbnailVideo.videoWidth} × ${thumbnailVideo.videoHeight}`;
+ 
+          duration.textContent =
+            formatTime(thumbnailVideo.duration);
+        });
+ 
+        thumbnail.appendChild(thumbnailVideo);
+      }
+ 
+      item.appendChild(thumbnail);
+      item.appendChild(content);
+ 
+      item.addEventListener("click", () => {
+        selectMedia(item);
+      });
+ 
+      return item;
+    }
+ 
+    mediaUpload.addEventListener("change", event => {
+      const file = event.target.files[0];
+ 
+      if (!file) {
+        return;
+      }
+ 
+      const isVideo = file.type.startsWith("video/");
+      const isAudio = file.type.startsWith("audio/");
+ 
+      if (!isVideo && !isAudio) {
+        alert("Please select a valid video or audio file.");
+        mediaUpload.value = "";
+        return;
+      }
+ 
+      const emptyMessage =
+        mediaItemsContainer.querySelector(".empty-message");
+ 
+      if (emptyMessage) {
+        emptyMessage.remove();
+      }
+ 
+      const mediaItem = createMediaItem(file);
+      mediaItemsContainer.appendChild(mediaItem);
+      selectMedia(mediaItem);
+ 
+      mediaUpload.value = "";
+    });
+ 
+    clearMediaFilesButton.addEventListener("click", () => {
+      document.querySelectorAll(".media-item").forEach(item => {
+        if (item.dataset.src) {
+          URL.revokeObjectURL(item.dataset.src);
+        }
+      });
+ 
+      mediaItemsContainer.innerHTML = `
+        <p class="empty-message">
+          No files loaded. Click “Load Video or Audio” to add one.
+        </p>
+      `;
+ 
+      resetMediaPreview();
+    });
+ 
+    previewVideo.addEventListener("loadedmetadata", () => {
+      previewResolution.textContent =
+        `${previewVideo.videoWidth} × ${previewVideo.videoHeight}`;
+ 
+      previewDuration.textContent =
+        formatTime(previewVideo.duration);
+    });
+ 
+    previewAudio.addEventListener("loadedmetadata", () => {
+      previewResolution.textContent = "Audio";
+      previewDuration.textContent =
+        formatTime(previewAudio.duration);
+    });
+ 
+    /* File Size Calculator */
+    const fileInput = document.getElementById("fileInput");
+    const uploadArea = document.getElementById("uploadArea");
+    const fileCount = document.getElementById("fileCount");
+    const totalSize = document.getElementById("totalSize");
+    const fileList = document.getElementById("fileList");
+    const clearSizeFilesButton =
+      document.getElementById("clearSizeFiles");
+ 
+    let selectedFiles = [];
+ 
+    function formatFileSize(bytes) {
+      if (bytes === 0) {
+        return "0 MB";
+      }
+ 
+      const units = ["Bytes", "KB", "MB", "GB", "TB"];
+      const index = Math.floor(Math.log(bytes) / Math.log(1024));
+      const size = bytes / Math.pow(1024, index);
+ 
+      return `${size.toFixed(index === 0 ? 0 : 2)} ${units[index]}`;
+    }
+ 
+    function getFileKey(file) {
+      return `${file.name}-${file.size}-${file.lastModified}`;
+    }
+ 
+    function addFiles(files) {
+      const existingFiles = new Set(
+        selectedFiles.map(file => getFileKey(file))
+      );
+ 
+      Array.from(files).forEach(file => {
+        const fileKey = getFileKey(file);
+ 
+        if (!existingFiles.has(fileKey)) {
+          selectedFiles.push(file);
+          existingFiles.add(fileKey);
+        }
+      });
+ 
+      updateFiles();
+    }
+ 
+    function updateFiles() {
+      let totalBytes = 0;
+      fileList.innerHTML = "";
+ 
+      selectedFiles.forEach(file => {
+        totalBytes += file.size;
+ 
+        const listItem = document.createElement("li");
+ 
+        const fileName = document.createElement("span");
+        fileName.textContent = file.name;
+        fileName.title = file.name;
+ 
+        const fileSize = document.createElement("span");
+        fileSize.textContent = formatFileSize(file.size);
+ 
+        listItem.appendChild(fileName);
+        listItem.appendChild(fileSize);
+        fileList.appendChild(listItem);
+      });
+ 
+      fileCount.textContent = selectedFiles.length;
+      totalSize.textContent = formatFileSize(totalBytes);
+    }
+ 
+    fileInput.addEventListener("change", () => {
+      addFiles(fileInput.files);
+      fileInput.value = "";
+    });
+ 
+    clearSizeFilesButton.addEventListener("click", () => {
+      selectedFiles = [];
+      fileInput.value = "";
+      updateFiles();
+    });
+ 
+    uploadArea.addEventListener("dragover", event => {
+      event.preventDefault();
+      uploadArea.classList.add("dragover");
+    });
+ 
+    uploadArea.addEventListener("dragleave", () => {
+      uploadArea.classList.remove("dragover");
+    });
+ 
+    uploadArea.addEventListener("drop", event => {
+      event.preventDefault();
+      uploadArea.classList.remove("dragover");
+      addFiles(event.dataTransfer.files);
+    });
+/* File Splitter and Merger */
+    let splitFile = null;
+    let mergeFiles = [];
+ 
+    const splitFileInput =
+      document.getElementById("splitFileInput");
+    const drop = document.getElementById("drop");
+    const info = document.getElementById("info");
+    const prog = document.getElementById("prog");
+    const list = document.getElementById("list");
+    const parts = document.getElementById("parts");
+    const splitBtn = document.getElementById("splitBtn");
+ 
+    const mergeFileInput =
+      document.getElementById("mergeFileInput");
+    const mergeBtn = document.getElementById("mergeBtn");
+    const clearMergeFilesButton =
+      document.getElementById("clearMergeFiles");
+    const selectedMergeFiles =
+      document.getElementById("selectedFiles");
+    const mergeList = document.getElementById("mlist");
+ 
+    splitFileInput.addEventListener("change", event => {
+      if (event.target.files.length > 0) {
+        selectSplitFile(event.target.files[0]);
+      }
+    });
+ 
+    drop.addEventListener("dragover", event => {
+      event.preventDefault();
+      drop.classList.add("dragover");
+    });
+ 
+    drop.addEventListener("dragleave", () => {
+      drop.classList.remove("dragover");
+    });
+ 
+    drop.addEventListener("drop", event => {
+      event.preventDefault();
+      drop.classList.remove("dragover");
+ 
+      if (event.dataTransfer.files.length > 0) {
+        selectSplitFile(event.dataTransfer.files[0]);
+      }
+    });
+ 
+    function selectSplitFile(selectedFile) {
+      splitFile = selectedFile;
+ 
+      info.textContent =
+        `${selectedFile.name} - ` +
+        `${(selectedFile.size / 1048576).toFixed(2)} MB`;
+    }
+ 
+    function createDownloadLink(blob, name) {
+      const url = URL.createObjectURL(blob);
+ 
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = name;
+      link.textContent = "Download";
+ 
+      link.addEventListener("click", () => {
+        setTimeout(() => {
+          URL.revokeObjectURL(url);
+        }, 10000);
+      });
+ 
+      return link;
+    }
+ 
+    function splitSelectedFile() {
+      if (!splitFile) {
+        alert("Please choose a file first.");
+        return;
+      }
+ 
+      const totalParts = parseInt(parts.value, 10);
+ 
+      prog.value = 10;
+      list.innerHTML = "";
+ 
+      const chunkSize = Math.ceil(splitFile.size / totalParts);
+      const baseName = splitFile.name;
+ 
+      for (let i = 0; i < totalParts; i++) {
+        const start = i * chunkSize;
+        const end = Math.min(
+          start + chunkSize,
+          splitFile.size
+        );
+ 
+        const blob = splitFile.slice(start, end);
+ 
+        const partName =
+          `${baseName}.part${String(i + 1).padStart(3, "0")}`;
+ 
+        const item = document.createElement("div");
+        item.className = "result-item";
+ 
+        const text = document.createElement("span");
+        text.textContent =
+          `Part ${i + 1} - ` +
+          `${(blob.size / 1048576).toFixed(2)} MB`;
+ 
+        item.appendChild(text);
+        item.appendChild(createDownloadLink(blob, partName));
+        list.appendChild(item);
+      }
+ 
+      prog.value = 100;
+    }
+ 
+    splitBtn.addEventListener("click", splitSelectedFile);
+ 
+    mergeFileInput.addEventListener("change", event => {
+      const selectedNow = Array.from(event.target.files);
+ 
+      selectedNow.forEach(selectedFile => {
+        const alreadySelected = mergeFiles.some(existingFile =>
+          existingFile.name === selectedFile.name &&
+          existingFile.size === selectedFile.size &&
+          existingFile.lastModified === selectedFile.lastModified
+        );
+ 
+        if (!alreadySelected) {
+          mergeFiles.push(selectedFile);
+        }
+      });
+ 
+      event.target.value = "";
+      displaySelectedMergeFiles();
+    });
+ 
+    function displaySelectedMergeFiles() {
+      selectedMergeFiles.innerHTML = "";
+ 
+      if (mergeFiles.length === 0) {
+        selectedMergeFiles.innerHTML =
+          '<div class="info">No merge files selected.</div>';
+        return;
+      }
+ 
+      mergeFiles.forEach((selectedFile, index) => {
+        const item = document.createElement("div");
+        item.className = "result-item";
+ 
+        const fileInfo = document.createElement("span");
+        fileInfo.textContent =
+          `${index + 1}. ${selectedFile.name} - ` +
+          `${(selectedFile.size / 1048576).toFixed(2)} MB`;
+ 
+        const removeButton = document.createElement("button");
+        removeButton.type = "button";
+        removeButton.className = "remove-btn";
+        removeButton.textContent = "Remove";
+ 
+        removeButton.addEventListener("click", () => {
+          mergeFiles.splice(index, 1);
+          displaySelectedMergeFiles();
+        });
+ 
+        item.appendChild(fileInfo);
+        item.appendChild(removeButton);
+        selectedMergeFiles.appendChild(item);
+      });
+    }
+ 
+    clearMergeFilesButton.addEventListener("click", () => {
+      mergeFiles = [];
+      mergeFileInput.value = "";
+      mergeList.innerHTML = "";
+      displaySelectedMergeFiles();
+    });
+ 
+    function getPartNumber(filename) {
+      const match = filename.match(/\.part(\d+)$/i);
+      return match ? Number(match[1]) : null;
+    }
+ 
+    function mergeSelectedFiles() {
+      if (mergeFiles.length < 2) {
+        alert("Please select at least 2 parts.");
+        return;
+      }
+ 
+      const filesToMerge = [...mergeFiles];
+ 
+      filesToMerge.sort((a, b) => {
+        const partNumberA = getPartNumber(a.name);
+        const partNumberB = getPartNumber(b.name);
+ 
+        if (
+          partNumberA !== null &&
+          partNumberB !== null
+        ) {
+          return partNumberA - partNumberB;
+        }
+ 
+        if (partNumberA !== null) {
+          return -1;
+        }
+ 
+        if (partNumberB !== null) {
+          return 1;
+        }
+ 
+        return a.name.localeCompare(
+          b.name,
+          undefined,
+          {
+            numeric: true,
+            sensitivity: "base"
+          }
+        );
+      });
+ 
+      const firstFileName = filesToMerge[0].name;
+ 
+      const mergedName =
+        firstFileName.replace(/\.part\d+$/i, "") ||
+        "merged_file";
+ 
+      const blob = new Blob(filesToMerge, {
+        type:
+          filesToMerge[0].type ||
+          "application/octet-stream"
+      });
+ 
+      mergeList.innerHTML = "";
+ 
+      const item = document.createElement("div");
+      item.className = "result-item";
+ 
+      const text = document.createElement("span");
+      text.textContent =
+        `Merged ${filesToMerge.length} files in the correct order.`;
+ 
+      item.appendChild(text);
+      item.appendChild(
+        createDownloadLink(blob, mergedName)
+      );
+ 
+      mergeList.appendChild(item);
+    }
+ 
+    mergeBtn.addEventListener("click", mergeSelectedFiles);
+ 
+    displaySelectedMergeFiles();
+  </script>
+</body>
+</html>
